@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SwapStore - Real Swap Space Management with File Paging</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <!-- Header Section -->
+        <header class="header">
+            <div class="logo">
+                <h1>SwapStore</h1>
+                <p>Real Swap Space Management - Actual File Paging & Secondary Storage</p>
+            </div>
+            <div class="team-info">
+                <span>Team: SwapStore OS-V-T150</span>
+            </div>
+        </header>
+
+        <!-- Configuration Panel -->
+        <section class="config-panel">
+            <h2>Configuration</h2>
+            <div class="config-grid">
+                <div class="config-item">
+                    <label for="ramSize">RAM Size (KB):</label>
+                    <input type="number" id="ramSize" value="16384" min="1024" max="65536" step="1024">
+                    <span class="info-text">Total frames: <span id="frameCount">0</span></span>
+                </div>
+
+                <div class="config-item">
+                    <label for="pageSize">Page Size (Bytes):</label>
+                    <input type="number" id="pageSize" value="4096" readonly>
+                </div>
+
+                <div class="config-item">
+                    <label for="algorithm">Page Replacement Algorithm:</label>
+                    <select id="algorithm">
+                        <option value="fifo">FIFO (First In First Out)</option>
+                        <option value="lru">LRU (Least Recently Used)</option>
+                        <option value="optimal">Optimal</option>
+                    </select>
+                </div>
+
+                <div class="config-item full-width">
+                    <label for="fileInput">Upload Files (Will be divided into pages):</label>
+                    <input type="file" id="fileInput" multiple disabled>
+                    <small class="info-text" id="fileInputHint">⚠️ Please initialize system first</small>
+                    <button id="initButton" class="btn btn-primary">Initialize System</button>
+                </div>
+                <div class="config-item full-width">
+                    <div class="info-box">
+                        <strong>ℹ️ How it works:</strong> Files are divided into 4KB pages. Active pages are stored in RAM, 
+                        while inactive pages are swapped to <code>swapstore.swap</code> file on disk.
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- File List Section -->
+        <section class="file-section">
+            <h2>Loaded Files & Page Information</h2>
+            <div id="fileList" class="file-list">
+                <p class="empty-state">No files loaded. Upload files to begin real memory paging.</p>
+            </div>
+        </section>
+
+        <!-- Control Panel -->
+        <section class="control-panel">
+            <h2>Page Access Controls</h2>
+            <div class="control-buttons">
+                <button id="startButton" class="btn btn-success" disabled>Auto Access Pages</button>
+                <button id="stepButton" class="btn btn-info" disabled>Access Next Page</button>
+                <button id="pauseButton" class="btn btn-warning" disabled>Pause</button>
+                <button id="resetButton" class="btn btn-danger">Reset System</button>
+            </div>
+            <div class="speed-control">
+                <label for="speedSlider">Access Speed:</label>
+                <input type="range" id="speedSlider" min="100" max="2000" value="1000" step="100">
+                <span id="speedValue">1000ms</span>
+            </div>
+            <div class="manual-access">
+                <h3>Manual Page Access</h3>
+                <div class="manual-controls">
+                    <input type="number" id="manualProcessId" placeholder="Process ID" min="0">
+                    <input type="number" id="manualPageNumber" placeholder="Page Number" min="0">
+                    <button id="accessPageButton" class="btn btn-info">Access Page</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Visualization Section -->
+        <section class="visualization-section">
+            <div class="viz-container">
+                <!-- Primary Memory (RAM) -->
+                <div class="memory-block">
+                    <h3>Primary Memory (RAM)</h3>
+                    <div id="ramVisualization" class="memory-grid">
+                        <!-- Dynamically filled -->
+                    </div>
+                    <div class="memory-stats">
+                        <div class="stat">
+                            <span class="stat-label">Used:</span>
+                            <span id="ramUsed" class="stat-value">0 KB</span>
+                        </div>
+                        <div class="stat">
+                            <span class="stat-label">Free:</span>
+                            <span id="ramFree" class="stat-value">0 KB</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Swap Space (Secondary Storage) -->
+                <div class="memory-block">
+                    <h3>Swap Space (Secondary Storage)</h3>
+                    <div id="swapVisualization" class="memory-grid">
+                        <!-- Dynamically filled -->
+                    </div>
+                    <div class="memory-stats">
+                        <div class="stat">
+                            <span class="stat-label">Swapped Pages:</span>
+                            <span id="swapUsed" class="stat-value">0</span>
+                        </div>
+                        <div class="stat">
+                            <span class="stat-label">Total Capacity:</span>
+                            <span id="swapTotal" class="stat-value">0 KB</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Statistics Section -->
+        <section class="statistics-section">
+            <h2>Performance Metrics</h2>
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon">📊</div>
+                    <div class="stat-content">
+                        <h4>Page Faults</h4>
+                        <p id="pageFaults" class="stat-number">0</p>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon">✅</div>
+                    <div class="stat-content">
+                        <h4>Page Hits</h4>
+                        <p id="pageHits" class="stat-number">0</p>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon">📤</div>
+                    <div class="stat-content">
+                        <h4>Swap Outs</h4>
+                        <p id="swapOuts" class="stat-number">0</p>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon">📥</div>
+                    <div class="stat-content">
+                        <h4>Swap Ins</h4>
+                        <p id="swapIns" class="stat-number">0</p>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon">🎯</div>
+                    <div class="stat-content">
+                        <h4>Hit Rate</h4>
+                        <p id="hitRate" class="stat-number">0%</p>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon">⚡</div>
+                    <div class="stat-content">
+                        <h4>Total Accesses</h4>
+                        <p id="totalAccesses" class="stat-number">0</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Activity Log -->
+        <section class="log-section">
+            <h2>Activity Log</h2>
+            <div id="activityLog" class="activity-log">
+                <p class="log-entry">System initialized. Ready for simulation.</p>
+            </div>
+        </section>
+
+        <!-- Algorithm Comparison -->
+        <section class="comparison-section">
+            <h2>Algorithm Comparison</h2>
+            <button id="compareButton" class="btn btn-secondary">Compare All Algorithms</button>
+            <div id="comparisonResults" class="comparison-results">
+                <!-- Dynamically filled -->
+            </div>
+        </section>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>

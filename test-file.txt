@@ -1,0 +1,29 @@
+This is a test file for SwapStore page swapping demonstration.
+
+SwapStore is a real implementation of swap space management that performs actual file paging between primary memory (RAM) and secondary storage (disk file).
+
+How it works:
+1. Files are uploaded and stored on disk
+2. Files are divided into 4KB pages
+3. Active pages are stored in RAM
+4. Inactive pages are swapped to the swapstore.swap file
+5. Page replacement algorithms (FIFO, LRU, Optimal) decide which pages to evict
+
+This file contains enough content to create multiple pages when uploaded to the system.
+Each page is 4096 bytes (4KB), so this small text file will likely create just 1-2 pages.
+
+For a better demonstration, try uploading:
+- PDF files
+- Image files
+- Multiple files at once
+- Larger documents
+
+The more pages you have, the more interesting the swapping behavior becomes!
+
+Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.
+
+Curabitur pretium tincidunt lacus. Nulla gravida orci a odio. Nullam varius, turpis et commodo pharetra, est eros bibendum elit, nec luctus magna felis sollicitudin mauris. Integer in mauris eu nibh euismod gravida. Duis ac tellus et risus vulputate vehicula. Donec lobortis risus a elit. Etiam tempor. Ut ullamcorper, ligula eu tempor congue, eros est euismod turpis, id tincidunt sapien risus a quam.
+
+Maecenas fermentum consequat mi. Donec fermentum. Pellentesque malesuada nulla a mi. Duis sapien sem, aliquet nec, commodo eget, consequat quis, neque. Aliquam faucibus, elit ut dictum aliquet, felis nisl adipiscing sapien, sed malesuada diam lacus eget erat.
+
+This should be enough content to demonstrate the basic functionality. Enjoy testing SwapStore!
